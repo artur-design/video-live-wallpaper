@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wallpaper_description">Устанавливает выбранное видео или GIF в качестве живых обоев</string>
+    <string name="subtitle">Выберите видео или GIF и установите их как обои. Живые обои применяются одновременно к главному экрану и экрану блокировки.</string>
+    <string name="pick_video">Выбрать видео или GIF</string>
+    <string name="no_video_selected">Видео или GIF не выбраны</string>
+    <string name="set_wallpaper">Установить как обои</string>
+    <string name="select_video_first">Сначала выберите видео или GIF</string>
+    <string name="error_live_wallpaper_unavailable">Живые обои не поддерживаются на этом устройстве</string>
+    <string name="speed_label">Скорость воспроизведения</string>
+    <string name="crop_label">Масштабирование</string>
+    <string name="crop_fill">Заполнение (обрезать края)</string>
+    <string name="crop_fit">По размеру (показать целиком, возможны полосы)</string>
+    <string name="gif_preview_description">Предпросмотр выбранного GIF</string>
+    <string name="error_gif_unusable">Не удалось загрузить этот GIF. Возможно, файл повреждён или слишком велик.</string>
+
+</resources>
