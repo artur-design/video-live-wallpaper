@@ -11,6 +11,7 @@ import android.util.Log
 import android.view.SurfaceHolder
 import androidx.preference.PreferenceManager
 import java.io.IOException
+import android.os.Looper
 
 /**
  * Renders the user's chosen video as a looping live wallpaper.
@@ -155,17 +156,34 @@ class VideoWallpaperService : WallpaperService() {
             }
         }
 
+        private val mainHandler = Handler(Looper.getMainLooper())
+        private val releasePlayerRunnable = Runnable { releasePlayer() }
+        private fun currentSpeed(): Float =
+            prefs?.getFloat(PREF_PLAYBACK_SPEED, DEFAULT_SPEED) ?: DEFAULT_SPEED
+        
         override fun onVisibilityChanged(isVisible: Boolean) {
             visible = isVisible
             if (isVisible) {
+                mainHandler.removeCallbacks(releasePlayerRunnable)
+                if (mediaPlayer == null) {
+                    currentHolder?.let { preparePlayer(it) }
+                } else {
+                    mediaPlayer?.let { applySpeed(it, currentSpeed()) }
+                } 
                 startDrawLoopIfVisible()
+                renderHandler?.post { gifPlayer?.start() }
+                //mediaPlayer?.let { applySpeed(it, currentSpeed()) }
             } else {
                 stopDrawLoop()
+                renderHandler?.post { gifPlayer?.pause() }
+                mediaPlayer?.let { applySpeed(it, currentSpeed()) }
+                mainHandler.removeCallbacks(releasePlayerRunnable)
+                mainHandler.postDelayed(releasePlayerRunnable, 800L)
             }
-            renderHandler?.post {
-                if (isVisible) gifPlayer?.start() else gifPlayer?.pause()
-            }
-            val player = mediaPlayer ?: return
+            //renderHandler?.post {
+                //if (isVisible) gifPlayer?.start() else gifPlayer?.pause()
+            //}
+            //val player = mediaPlayer ?: return
             // Route through applySpeed rather than calling start()/pause()
             // directly here. Having two independent call sites (this one and
             // the one inside preparePlayer's onPreparedListener) both touching
@@ -175,8 +193,8 @@ class VideoWallpaperService : WallpaperService() {
             // which some OEM MediaPlayer implementations (observed on
             // Adreno/TCL) turn into error -38. Funneling everything through
             // applySpeed keeps state transitions to one guarded path.
-            val speed = prefs?.getFloat(PREF_PLAYBACK_SPEED, DEFAULT_SPEED) ?: DEFAULT_SPEED
-            applySpeed(player, speed)
+            //val speed = prefs?.getFloat(PREF_PLAYBACK_SPEED, DEFAULT_SPEED) ?: DEFAULT_SPEED
+           // applySpeed(player, speed)
         }
 
         override fun onSurfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
