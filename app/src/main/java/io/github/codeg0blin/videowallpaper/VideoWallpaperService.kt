@@ -79,6 +79,8 @@ class VideoWallpaperService : WallpaperService() {
 
         @Volatile
         private var prepareGeneration = 0
+        @Volatile
+        private var gifSelectionActive = false
 
         // Draws exactly one frame using the current holder/player state.
         // Posted either by VideoFrameRenderer's onFrameAvailableListener
@@ -165,7 +167,7 @@ class VideoWallpaperService : WallpaperService() {
             visible = isVisible
             if (isVisible) {
                 mainHandler.removeCallbacks(releasePlayerRunnable)
-                if (mediaPlayer == null) {
+                if (mediaPlayer == null && !gifSelectionActive) {
                     currentHolder?.let { preparePlayer(it) }
                 } else {
                     mediaPlayer?.let { applySpeed(it, currentSpeed()) }
@@ -176,9 +178,11 @@ class VideoWallpaperService : WallpaperService() {
             } else {
                 stopDrawLoop()
                 renderHandler?.post { gifPlayer?.pause() }
-                mediaPlayer?.let { applySpeed(it, currentSpeed()) }
-                mainHandler.removeCallbacks(releasePlayerRunnable)
-                mainHandler.postDelayed(releasePlayerRunnable, 800L)
+                mediaPlayer?.let { player ->
+                    applySpeed(player, currentSpeed())
+                    mainHandler.removeCallbacks(releasePlayerRunnable)
+                    mainHandler.postDelayed(releasePlayerRunnable, 800L)
+                }
             }
             //renderHandler?.post {
                 //if (isVisible) gifPlayer?.start() else gifPlayer?.pause()
@@ -419,6 +423,7 @@ class VideoWallpaperService : WallpaperService() {
                 val player = GifPlayer(handler, gif) { drawGifFrameNow(it) }
                 player.setSpeed(speed)
                 gifPlayer = player
+                gifSelectionActive = true
                 if (visible) player.start()
             }
         }
@@ -530,6 +535,7 @@ class VideoWallpaperService : WallpaperService() {
             // active GIF player on the render thread that owns it. If there
             // is no render thread any more, nothing else can be using it.
             prepareGeneration++
+            gifSelectionActive = false
             val gifHandler = renderHandler
             if (gifHandler != null) {
                 gifHandler.post {
