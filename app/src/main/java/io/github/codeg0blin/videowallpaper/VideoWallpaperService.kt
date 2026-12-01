@@ -53,6 +53,7 @@ class VideoWallpaperService : WallpaperService() {
         // requested speed is 1.0) is what lets the slider return to normal
         // speed after being moved, without touching playbackParams needlessly.
         private var appliedSpeed = 1.0f
+        private var savedVideoPositionMs: Int = 0
 
         // Kept so the pref listener can trigger a re-prepare with the
         // correct surface without waiting for the next onSurfaceCreated.
@@ -276,6 +277,7 @@ class VideoWallpaperService : WallpaperService() {
                     }
                 }
                 PREF_VIDEO_URI -> {
+                    savedVideoPositionMs = 0
                     preparePlayer(holder)
                 }
             }
@@ -342,6 +344,13 @@ class VideoWallpaperService : WallpaperService() {
                 player.setVolume(0f, 0f) // wallpapers should be silent
                 player.setOnPreparedListener {
                     consecutiveErrorRetries = 0
+                    if (savedVideoPositionMs > 0) {
+                        try {
+                            it.seekTo(savedVideoPositionMs)
+                        } catch (e: IllegalStateException) {
+                            Log.w(TAG, "seekTo failed", e)
+                        }
+                    }
                     applySpeed(it, speed)
                     startDrawLoopIfVisible()
                 }
@@ -547,6 +556,7 @@ class VideoWallpaperService : WallpaperService() {
             }
             mediaPlayer?.let {
                 try {
+                    savedVideoPositionMs = it.currentPosition
                     if (it.isPlaying) it.stop()
                 } catch (e: IllegalStateException) {
                     // already stopped/released — safe to ignore
