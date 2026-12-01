@@ -362,7 +362,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun launchLiveWallpaperPicker() {
-        if (selectedVideoUri == null) {
+        val uri = selectedVideoUri
+        if (uri == null) {
             Toast.makeText(this, getString(R.string.select_video_first), Toast.LENGTH_SHORT).show()
             return
         }
@@ -384,7 +385,7 @@ class MainActivity : AppCompatActivity() {
             startActivity(intent)
         } else {
             Toast.makeText(this, getString(R.string.error_live_wallpaper_unavailable), Toast.LENGTH_LONG).show()
-            showPreview(selectedVideoUri)
+            showPreview(uri)
         }
     }
 
