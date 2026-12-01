@@ -367,6 +367,13 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
+        if (showingGif) {
+            gifPreview.pause()
+        } else {
+            binding.previewVideo.stopPlayback()
+        }
+        previewPlayer = null
+
         val intent = Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER)
         intent.putExtra(
             WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,
@@ -377,6 +384,7 @@ class MainActivity : AppCompatActivity() {
             startActivity(intent)
         } else {
             Toast.makeText(this, getString(R.string.error_live_wallpaper_unavailable), Toast.LENGTH_LONG).show()
+            showPreview(selectedVideoUri)
         }
     }
 
@@ -386,10 +394,16 @@ class MainActivity : AppCompatActivity() {
             gifPreview.start()
             return
         }
-        selectedVideoUri?.let {
-            if (!binding.previewVideo.isPlaying) {
-                binding.previewVideo.start()
-            }
+        //selectedVideoUri?.let {
+            //if (!binding.previewVideo.isPlaying) {
+                //binding.previewVideo.start()
+            //}
+        //}
+        val uri = selectedVideoUri ?: return
+        if (previewPlayer == null) {
+            showVideoPreview(uri)
+        } else if (!binding.previewVideo.isPlaying) {
+            binding.previewVideo.start()
         }
     }
 
